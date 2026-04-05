@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <title>Siyena Academy - ICT Fees</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f4f7f6; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #d32f2f; }
+        
+        .controls { display: flex; justify-content: space-between; margin-bottom: 20px; }
+        .search-box { padding: 10px; width: 300px; border: 1px solid #ccc; border-radius: 5px; }
+        
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; text-align: center; border: 1px solid #ddd; }
+        th { background-color: #d32f2f; color: white; }
+        .name-col { text-align: left; font-weight: bold; }
+        
+        input[type="checkbox"] { transform: scale(1.3); cursor: pointer; }
+        .btn-save { background: #2e7d32; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ICT පන්ති ගාස්තු වාර්තාව</h2>
+    
+    <div class="controls">
+        <input type="text" id="searchInput" onkeyup="searchStudent()" placeholder="සිසුවාගේ නම සොයන්න..." class="search-box">
+        <button class="btn-save" onclick="saveFees()">දත්ත සුරකින්න (Save)</button>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th class="name-col">ශිෂ්‍ය නාමය</th>
+                    <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>May</th><th>Jun</th>
+                    <th>Jul</th><th>Aug</th><th>Sep</th><th>Oct</th><th>Nov</th><th>Dec</th>
+                </tr>
+            </thead>
+            <tbody id="feeBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const students = [
+        "LIYAPALA MENDIS", "MANUKA DEWSITH", "RASHELI PABHODA", "MAYUKA DASAMTH",
+        "MAYICAL JAYASANTE", "NETHULI SAKITHMA", "SAVITHRI MONA", "PANUGA CHAWSATH",
+        "PAHANDI MAYOPA", "GULIYAK", "MASSAK", "RIJUWAK", "MALAYAK", "VADAAYAK",
+        "PABAYAK", "DOLI BOLI", "DOLI AMANDI", "BOLI AMANDI", "DIWUL IMSARA",
+        "KASUN GA NEWATTA", "NETHMI KAVEESHA", "SAHELI HIRUNDIKA", "NIWNETH NIMSARA", "NETHSARA JAYALATH"
+    ];
+
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const feeBody = document.getElementById('feeBody');
+
+    students.forEach((name, index) => {
+        let row = `<tr>
+            <td>${(index + 1).toString().padStart(3, '0')}</td>
+            <td class="name-col">${name}</td>`;
+        months.forEach(m => {
+            row += `<td><input type="checkbox" class="fee-check" data-id="${index}" data-month="${m}"></td>`;
+        });
+        row += `</tr>`;
+        feeBody.innerHTML += row;
+    });
+
+    function saveFees() {
+        let data = {};
+        document.querySelectorAll('.fee-check').forEach(cb => {
+            data[cb.dataset.id + '-' + cb.dataset.month] = cb.checked;
+        });
+        localStorage.setItem('ict-fees', JSON.stringify(data));
+        alert("දත්ත සාර්ථකව සුරැකුණි!");
+    }
+
+    function loadFees() {
+        let savedData = JSON.parse(localStorage.getItem('ict-fees')) || {};
+        document.querySelectorAll('.fee-check').forEach(cb => {
+            cb.checked = savedData[cb.dataset.id + '-' + cb.dataset.month] || false;
+        });
+    }
+
+    function searchStudent() {
+        let input = document.getElementById('searchInput').value.toUpperCase();
+        let rows = feeBody.getElementsByTagName('tr');
+        for (let row of rows) {
+            row.style.display = row.cells[1].innerText.toUpperCase().includes(input) ? "" : "none";
+        }
+    }
+
+    loadFees();
+</script>
+
+</body>
+</html>

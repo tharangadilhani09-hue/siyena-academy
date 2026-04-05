@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <title>Siyena Academy - Science Homework</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: #f0f4f8; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #0d47a1; }
+        
+        .setup-box { background: #e3f2fd; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #0d47a1; }
+        .homework-input { width: 100%; padding: 10px; margin-top: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; }
+
+        .controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; gap: 10px; }
+        .search-box { flex-grow: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+        
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #0d47a1; color: white; }
+        
+        /* Status Styles */
+        .status-btn { padding: 5px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; border: none; cursor: pointer; }
+        .done { background-color: #c8e6c9; color: #2e7d32; }
+        .pending { background-color: #ffecb3; color: #ff8f00; }
+        
+        .btn-save { background: #0d47a1; color: white; padding: 12px 25px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        .btn-save:hover { background: #1565c0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Siyena Academy - Science Homework Tracker</h2>
+
+    <div class="setup-box">
+        <div style="display: flex; justify-content: space-between;">
+            <strong>දිනය තෝරන්න:</strong>
+            <input type="date" id="hwDate" onchange="loadHomeworkData()" style="padding: 5px; border-radius: 5px; border: 1px solid #0d47a1;">
+        </div>
+        <input type="text" id="hwTopic" class="homework-input" placeholder="අද ලබා දුන් විද්‍යාව ගෙදර වැඩ මාතෘකාව මෙතන ලියන්න...">
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" onkeyup="searchStudent()" placeholder="නම සොයන්න..." class="search-box">
+        <button class="btn-save" onclick="saveHomeworkData()">සියල්ල සුරකින්න (Save All)</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 80px;">ID</th>
+                <th>ශිෂ්‍ය නාමය</th>
+                <th style="width: 180px;">Homework තත්වය</th>
+            </tr>
+        </thead>
+        <tbody id="hwBody">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    const students = [
+        "LIYAPALA MENDIS", "MANUKA DEWSITH", "RASHELI PABHODA", "MAYUKA DASAMTH",
+        "MAYICAL JAYASANTE", "NETHULI SAKITHMA", "SAVITHRI MONA", "PANUGA CHAWSATH",
+        "PAHANDI MAYOPA", "INDUWARI THEWANI", "INDUWAN THEWANI", "THARANGA PABAYA",
+        "GULIYAK", "MASSAK", "RIJUWAK", "MALAYAK", "WADAYAK", "PABAYAK",
+        "DOLI BOLI", "DOLI AMANDI", "THARUKA DAMSATH", "BOLI AMANDI",
+        "KASUNI UMESHA", "PABASARANI DEWM", "PABASARA DEWMIN", "NETHSARA JAYALATH",
+        "METHUKI AKARSHA", "PABHODA GIHANI", "MINUWAN DEWHAR", "MADHURA NIMASAD",
+        "DINUSHA METHSARA", "MALMI AMAYA", "PABHODA VISHMI", "NETHMI KAVEESHA",
+        "KASUN GANEWATTA", "NAVIN PABASARA", "KASTURI PERERA", "UMAYA PABSARA",
+        "SITHUKA IMAL", "DIWUL IMSARA", "THINAYA MENUKI", "SAHELI HIRUNDIKA",
+        "AHINSA SANUHARI", "SANJANA RUBERU", "GAVINDU NIMESH", "SADEESHA AKITHMI",
+        "NIPUN THEJAN", "DILUNA DAMSATH", "DANUPA NIMETH", "DINULI DILSHARA"
+    ];
+
+    document.getElementById('hwDate').valueAsDate = new Date();
+
+    function renderTable() {
+        const body = document.getElementById('hwBody');
+        body.innerHTML = "";
+        students.forEach((name, index) => {
+            let id = (index + 1).toString().padStart(4, '0');
+            body.innerHTML += `
+                <tr>
+                    <td>${id}</td>
+                    <td>${name}</td>
+                    <td>
+                        <input type="checkbox" id="hw-${id}" onchange="toggleStatus(this)">
+                        <span id="label-${id}" class="status-btn pending">Pending</span>
+                    </td>
+                </tr>`;
+        });
+        loadHomeworkData();
+    }
+
+    function toggleStatus(cb) {
+        const id = cb.id.split('-')[1];
+        const label = document.getElementById(`label-${id}`);
+        if(cb.checked) {
+            label.innerText = "Done";
+            label.className = "status-btn done";
+        } else {
+            label.innerText = "Pending";
+            label.className = "status-btn pending";
+        }
+    }
+
+    function saveHomeworkData() {
+        let date = document.getElementById('hwDate').value;
+        let topic = document.getElementById('hwTopic').value;
+        let data = { topic: topic, students: {} };
+        
+        students.forEach((_, index) => {
+            let id = (index + 1).toString().padStart(4, '0');
+            data.students[id] = document.getElementById(`hw-${id}`).checked;
+        });
+        
+        localStorage.setItem(`siyena-hw-${date}`, JSON.stringify(data));
+        alert(date + " Homework වාර්තාව සුරැකුණි!");
+    }
+
+    function loadHomeworkData() {
+        let date = document.getElementById('hwDate').value;
+        let saved = JSON.parse(localStorage.getItem(`siyena-hw-${date}`)) || { topic: "", students: {} };
+        
+        document.getElementById('hwTopic').value = saved.topic;
+        students.forEach((_, index) => {
+            let id = (index + 1).toString().padStart(4, '0');
+            let cb = document.getElementById(`hw-${id}`);
+            cb.checked = saved.students[id] || false;
+            toggleStatus(cb);
+        });
+    }
+
+    function searchStudent() {
+        let input = document.getElementById('searchInput').value.toUpperCase();
+        let rows = document.getElementById('hwBody').getElementsByTagName('tr');
+        for (let row of rows) {
+            let name = row.cells[1].innerText.toUpperCase();
+            row.style.display = name.includes(input) ? "" : "none";
+        }
+    }
+
+    renderTable();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siyena Academy - Advanced Results System</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --bg: #0f1011;
+            --card: #1c1f23;
+            --text: #e0e0e0;
+            --accent: #ff0000;
+        }
+
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 30px; margin: 0; }
+        .container { max-width: 1000px; margin: auto; }
+        
+        .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .back-btn { color: #888; text-decoration: none; font-weight: bold; }
+        .back-btn:hover { color: white; }
+
+        .form-card {
+            background: var(--card); padding: 25px; border-radius: 20px;
+            margin-bottom: 20px; border-left: 6px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .new-tag {
+            background: var(--accent); color: white; padding: 2px 8px; border-radius: 4px;
+            font-size: 12px; vertical-align: middle; margin-right: 10px;
+        }
+
+        .controls { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        
+        .btn { padding: 10px 20px; border-radius: 8px; border: none; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        .btn-new { background: var(--accent); color: white; }
+        .btn-save { background: #2e7d32; color: white; }
+        .btn-load { background: #1565c0; color: white; }
+        .btn:hover { transform: scale(1.05); opacity: 0.9; }
+
+        .input-group { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        select, input { 
+            padding: 12px; border-radius: 8px; border: 1px solid #333; 
+            background: #25282c; color: white; outline: none; flex: 1; min-width: 180px;
+        }
+
+        .results-table-container { background: var(--card); padding: 20px; border-radius: 20px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 15px; text-align: center; border-bottom: 1px solid #333; }
+        th { color: var(--primary); background: #25282c; font-size: 14px; text-transform: uppercase; }
+
+        .badge { padding: 6px 12px; border-radius: 6px; font-weight: bold; }
+        .A { background: #2e7d32; } .B { background: #1565c0; } .C { background: #ef6c00; }
+        .S { background: #6a1b9a; } .F { background: #c62828; }
+
+        /* Modal for Loading Sheets */
+        #sheetModal { 
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; 
+        }
+        .modal-content { background: var(--card); padding: 30px; border-radius: 20px; width: 400px; text-align: center; }
+        .sheet-item { 
+            background: #25282c; padding: 10px; margin: 10px 0; border-radius: 8px; 
+            cursor: pointer; display: flex; justify-content: space-between;
+        }
+        .sheet-item:hover { background: #333; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-area">
+        <a href="DASHBOARD.html" class="back-btn">⬅️ Back</a>
+        <h1><span class="new-tag">NEW</span>විභාග ප්‍රතිඵල පද්ධතිය</h1>
+    </div>
+
+    <div class="controls">
+        <button class="btn btn-new" onclick="createNewSheet()">+ New Sheet එකක් ගන්න</button>
+        <button class="btn btn-save" onclick="saveCurrentSheet()">💾 දැනට ඇති Sheet එක Save කරන්න</button>
+        <button class="btn btn-load" onclick="openLoadModal()">📁 පරණ Sheets බලන්න</button>
+    </div>
+
+    <div class="form-card">
+        <h3 id="currentSheetTitle">දැනට පවතින Sheet එක (Active)</h3>
+        <div class="input-group">
+            <select id="stuName">
+                <option value="" disabled selected>ශිෂ්‍යයා තෝරන්න</option>
+                <option>LIYAPALA MENDIS</option><option>MANUKA DEWSITH</option>
+                <option>RASHELI PABHODA</option><option>MAYUKA DASAMTH</option>
+                <option>MAYICAL JAYASANTE</option><option>NETHULI SAXITHMA</option>
+                <option>SAVITHRI MONA</option><option>PANUGA CHAWSATH</option>
+                <option>PAHANDI MAYOPA</option><option>INDUWARI THEWAN</option>
+                <option>INDUWAN THEWAN</option><option>THARANGA PABAYA</option>
+                <option>GULIYAK</option><option>MASSAK</option><option>RIJUWAK</option>
+                <option>MALAYAK</option><option>WADAYAK</option><option>PABAYAK</option>
+                <option>DOLI BOLI</option><option>DOLI AMANDI</option><option>THARUKA DAMSATH</option>
+                <option>BOLI AMANDI</option><option>KASUNI UMESHA</option><option>PABASARANI DEWM</option>
+                <option>PABASARA DEWMIN</option><option>NETHSARA JAYALATH</option><option>METHUKI AKARSHA</option>
+                <option>PABHODA GIHANI</option><option>MINUWAN DEWHAR</option><option>MADHURA NIMASAD</option>
+                <option>DINUSHA METHSARA</option><option>MALMI AMAYA</option><option>PABHODA VISHMI</option>
+                <option>NETHMI KAVEESHA</option><option>KASUN GANEWATTA</option><option>NAVIN PABASARA</option>
+                <option>KASTURI PERERA</option><option>UMAYA PABSARA</option><option>SITHUKA IMAL</option>
+                <option>DIWUL IMSARA</option><option>THINAYA MENUKI</option><option>SAHELI HIRUNDIKA</option>
+                <option>AHINSA SANUHARI</option><option>SANJANA RUBERU</option><option>GAVINDU NIMESH</option>
+                <option>SADEESHA AKITHMI</option><option>NIPUN THEJAN</option><option>DILUNA DAMSATH</option>
+                <option>DANUPA NIMETH</option><option>DINULI DILSHARA</option>
+            </select>
+            <input type="text" id="stuSubject" placeholder="විෂය">
+            <input type="number" id="stuMarks" placeholder="ලකුණු">
+            <button class="btn btn-save" onclick="addEntry()">Add Result</button>
+        </div>
+    </div>
+
+    <div class="results-table-container">
+        <table>
+            <thead>
+                <tr><th>නම</th><th>විෂය</th><th>ලකුණු</th><th>සාමාර්ථය</th><th>ක්‍රියාව</th></tr>
+            </thead>
+            <tbody id="dataTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="sheetModal">
+    <div class="modal-content">
+        <h3>සුරැකි ප්‍රතිඵල ලේඛන</h3>
+        <div id="savedSheetsList"></div>
+        <button class="btn" onclick="closeModal()" style="margin-top:20px; background:#444;">Close</button>
+    </div>
+</div>
+
+<script>
+    let currentData = [];
+    let sheetName = "Current Sheet";
+
+    window.onload = () => {
+        loadActiveSheet();
+    };
+
+    function addEntry() {
+        const name = document.getElementById('stuName').value;
+        const subject = document.getElementById('stuSubject').value;
+        const marks = document.getElementById('stuMarks').value;
+
+        if(!name || !subject || !marks) return alert("Fill all fields!");
+
+        const entry = { id: Date.now(), name, subject, marks, grade: getGrade(marks) };
+        currentData.push(entry);
+        updateUI();
+        saveToLocalStorage();
+    }
+
+    function getGrade(m) {
+        if (m >= 75) return 'A'; if (m >= 65) return 'B';
+        if (m >= 55) return 'C'; if (m >= 35) return 'S';
+        return 'F';
+    }
+
+    function updateUI() {
+        const table = document.getElementById('dataTable');
+        table.innerHTML = "";
+        currentData.slice().reverse().forEach(res => {
+            table.innerHTML += `<tr>
+                <td>${res.name}</td><td>${res.subject}</td><td>${res.marks}</td>
+                <td><span class="badge ${res.grade}">${res.grade}</span></td>
+                <td style="color:#ff5252; cursor:pointer;" onclick="deleteRow(${res.id})">මකන්න</td>
+            </tr>`;
+        });
+    }
+
+    function saveToLocalStorage() {
+        localStorage.setItem('siyena_active_sheet', JSON.stringify(currentData));
+    }
+
+    function loadActiveSheet() {
+        const saved = localStorage.getItem('siyena_active_sheet');
+        if(saved) currentData = JSON.parse(saved);
+        updateUI();
+    }
+
+    function createNewSheet() {
+        if(currentData.length > 0) {
+            if(confirm("දැනට ඇති දත්ත මකා අලුත් Sheet එකක් ගන්නද? (පරණ ඒවා කලින් Save කරන්න)")) {
+                currentData = [];
+                localStorage.removeItem('siyena_active_sheet');
+                updateUI();
+            }
+        }
+    }
+
+    function saveCurrentSheet() {
+        if(currentData.length === 0) return alert("Save කිරීමට දත්ත නැත!");
+        const name = prompt("මෙම Sheet එකට නමක් දෙන්න (උදා: 1st Term ICT):");
+        if(!name) return;
+
+        let history = JSON.parse(localStorage.getItem('siyena_history')) || [];
+        history.push({ name: name, date: new Date().toLocaleString(), data: currentData });
+        localStorage.setItem('siyena_history', JSON.stringify(history));
+        alert("Sheet එක සාර්ථකව Save කරන ලදී!");
+    }
+
+    function openLoadModal() {
+        document.getElementById('sheetModal').style.display = "flex";
+        const list = document.getElementById('savedSheetsList');
+        const history = JSON.parse(localStorage.getItem('siyena_history')) || [];
+        list.innerHTML = history.length ? "" : "පරණ දත්ත කිසිවක් නැත.";
+        
+        history.forEach((sheet, index) => {
+            list.innerHTML += `<div class="sheet-item" onclick="loadSheetFromHistory(${index})">
+                <span>${sheet.name}</span> <small>${sheet.date}</small>
+            </div>`;
+        });
+    }
+
+    function loadSheetFromHistory(index) {
+        const history = JSON.parse(localStorage.getItem('siyena_history'));
+        currentData = history[index].data;
+        document.getElementById('currentSheetTitle').innerText = "පෙන්වන්නේ: " + history[index].name;
+        updateUI();
+        closeModal();
+    }
+
+    function deleteRow(id) {
+        currentData = currentData.filter(item => item.id !== id);
+        updateUI();
+        saveToLocalStorage();
+    }
+
+    function closeModal() { document.getElementById('sheetModal').style.display = "none"; }
+</script>
+
+</body>
+</html>
